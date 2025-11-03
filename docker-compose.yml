@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:13.0-alpine
+    volumes:
+      - /var/lib/postgresql/data/
+    env_file:
+      - ./.env
+
+  backend:
+    build: ./backend/moviehub_backend
+    env_file:
+      - ./.env
+    depends_on:
+      - db
+    volumes:
+      - static_value:/app/static/
+      - media_value:/app/media/
+
+  frontend:
+    build: ./frontend
+    command: cp -r /app/build/. /usr/share/nginx/html/
+
+  nginx:
+    build: ./infra
+    ports:
+      - "80:80"
+    volumes:
+      - ./frontend/build:/usr/share/nginx/html/
+      - static_value:/usr/share/nginx/html/static/
+      - media_value:/usr/share/nginx/html/media/
+    depends_on:
+      - frontend
+      - backend
+
+volumes:
+  static_value:
+  media_value:
+
